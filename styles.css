@@ -17,13 +17,20 @@
   --radius: 18px;
   --max: 1160px;
   --doc: 780px;
+  --header-h: 72px;        /* header bar height (without its 1px border) */
   --serif: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
   --hand: "Caveat", "Comic Sans MS", cursive;
   --sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  /* in-page links (#why, #services…) land below the sticky header */
+  scroll-padding-top: calc(var(--header-h) + 8px);
+}
+/* while the mobile menu is open the page behind it must not scroll */
+html.nav-open { overflow: hidden; }
 
 body {
   margin: 0;
@@ -55,17 +62,26 @@ h1 .hl, h2 .hl { color: var(--green); }
   position: sticky;
   top: 0;
   z-index: 20;
+  border-bottom: 1px solid var(--line);
+}
+/* The frosted background lives on a pseudo-element on purpose: backdrop-filter
+   on .site-header itself would make the header the containing block for
+   position:fixed children, trapping the mobile menu inside the 72px bar. */
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background: rgba(255, 255, 255, 0.94);
   backdrop-filter: saturate(140%) blur(10px);
   -webkit-backdrop-filter: saturate(140%) blur(10px);
-  border-bottom: 1px solid var(--line);
 }
 .site-header .wrap {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 16px;
-  min-height: 72px;
+  min-height: var(--header-h);
 }
 .brand { display: inline-flex; align-items: center; text-decoration: none; justify-self: start; }
 .brand .word { height: 26px; width: auto; }
@@ -78,7 +94,7 @@ h1 .hl, h2 .hl { color: var(--green); }
   font-size: 0.92rem;
 }
 .nav a:hover, .nav a.active { color: var(--green); }
-.header-cta { justify-self: end; padding: 9px 20px !important; font-size: 0.88rem !important; }
+.btn.header-cta { justify-self: end; padding: 9px 20px; font-size: 0.88rem; }
 
 .btn {
   display: inline-flex;
@@ -95,14 +111,14 @@ h1 .hl, h2 .hl { color: var(--green); }
   transition: background 0.15s, color 0.15s, transform 0.15s;
   white-space: nowrap;
 }
-.btn:hover { transform: translateY(-1px); }
+@media (hover: hover) { .btn:hover { transform: translateY(-1px); } }
 .btn-green { background: var(--green); color: var(--white); }
 .btn-green:hover { background: var(--green-dark); color: var(--white); }
 .btn-outline { border-color: var(--ink); color: var(--ink); background: transparent; }
 .btn-outline:hover { background: var(--ink); color: var(--paper); }
 .btn svg { width: 18px; height: 18px; fill: currentColor; }
 
-.nav-toggle { display: none; }
+.nav-toggle, .nav-backdrop { display: none; }
 
 /* ---------- Hero (simple, Pronto-style) ---------- */
 .hero {
@@ -248,7 +264,7 @@ section.block { padding: 96px 0; }
   flex-direction: column;
   transition: transform 0.2s, box-shadow 0.2s;
 }
-.service:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(29, 42, 34, 0.08); }
+@media (hover: hover) { .service:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(29, 42, 34, 0.08); } }
 .service .pic { aspect-ratio: 1 / 0.9; overflow: hidden; }
 /* multiply blends the illustrations' light backgrounds into the card colour */
 .service .pic img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; }
@@ -320,7 +336,7 @@ section.block { padding: 96px 0; }
 .doc h2 {
   font-size: 1.65rem;
   margin: 48px 0 12px;
-  scroll-margin-top: 90px;
+  scroll-margin-top: 16px;
   line-height: 1.2;
   color: var(--green);
 }
@@ -403,25 +419,91 @@ mark.todo { background: #fff1a8; color: inherit; padding: 0 3px; border-radius: 
   .footer-top { grid-template-columns: 1fr 1fr; }
   .nav { gap: 20px; }
 }
-@media (max-width: 860px) {
+
+/* ---------- Mobile / tablet navigation (≤900px, same breakpoint as the hero) ----------
+   A slide-in drawer below the header bar with a dimmed backdrop. On phones it
+   becomes a full-width sheet. Fixed positioning + insets (no hard-coded
+   height) so it follows the real viewport when mobile browser bars show/hide. */
+@media (max-width: 900px) {
   .site-header .wrap { grid-template-columns: 1fr auto auto; gap: 10px; }
   .nav-toggle {
     display: inline-grid; place-items: center;
-    width: 42px; height: 42px; border-radius: 12px;
+    width: 44px; height: 44px; border-radius: 12px;
     border: 1px solid var(--line); background: var(--white); cursor: pointer;
+    color: var(--ink);
     order: 3;
+    -webkit-tap-highlight-color: transparent;
   }
-  .nav-toggle svg { width: 22px; height: 22px; stroke: var(--ink); }
-  .nav {
-    display: none;
-    position: absolute; top: 72px; left: 0; right: 0;
-    flex-direction: column; align-items: stretch; gap: 0;
-    background: var(--paper); border-bottom: 1px solid var(--line);
-    padding: 8px 24px 18px;
-  }
-  .nav.open { display: flex; }
-  .nav a { padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 1rem; color: var(--ink); }
+  .nav-toggle:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+  .nav-toggle svg { width: 22px; height: 22px; stroke: currentColor; }
+  .nav-toggle .icon-close,
+  .nav-toggle[aria-expanded="true"] .icon-open { display: none; }
+  .nav-toggle[aria-expanded="true"] .icon-close { display: block; }
+  .nav-toggle[aria-expanded="true"] { background: var(--green-soft); border-color: transparent; color: var(--green); }
 
+  .nav {
+    position: fixed;
+    z-index: 2;
+    top: calc(var(--header-h) + 1px);
+    right: 0;
+    bottom: 0;
+    width: min(100%, 380px);
+    justify-self: normal;            /* the desktop "center" would shrink-wrap the drawer */
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    margin: 0;
+    padding: 12px max(24px, env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) 24px;
+    background: var(--paper);
+    border-left: 1px solid var(--line);
+    box-shadow: -18px 0 40px rgba(29, 42, 34, 0.12);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 0.28s;
+  }
+  .nav.open {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s;
+  }
+  .nav a {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    padding: 12px 4px;
+    border-bottom: 1px solid var(--line);
+    font-size: 1.06rem;
+    color: var(--ink);
+  }
+  .nav a:last-child { border-bottom: 0; }
+  .nav a:hover, .nav a.active { color: var(--green); }
+  .nav a:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; border-radius: 6px; }
+
+  .nav-backdrop {
+    display: block;
+    position: fixed;
+    z-index: 1;
+    inset: calc(var(--header-h) + 1px) 0 0 0;
+    background: rgba(29, 42, 34, 0.38);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.28s, visibility 0s linear 0.28s;
+  }
+  .nav-backdrop.open { opacity: 1; visibility: visible; transition: opacity 0.28s, visibility 0s; }
+}
+@media (max-width: 560px) {
+  :root { --header-h: 64px; }
+  /* phones: full-width sheet, no side shadow */
+  .nav { width: 100%; border-left: 0; box-shadow: none; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav, .nav.open, .nav-backdrop, .nav-backdrop.open { transition: none; }
+}
+
+@media (max-width: 860px) {
   .hero { padding: 20px 0 36px; }
   .hero-grid { grid-template-columns: 1fr; gap: 8px; }
   .hero-pic { order: -1; max-width: 300px; margin: 0 auto; }
@@ -439,10 +521,7 @@ mark.todo { background: #fff1a8; color: inherit; padding: 0 3px; border-radius: 
   .grid-4 { grid-template-columns: 1fr; }
   .footer-top { grid-template-columns: 1fr; }
   .brand .word { height: 22px; }
-  .header-cta { padding: 8px 14px !important; font-size: 0.82rem !important; }
-  .store { flex: 1 1 calc(50% - 6px); min-width: 0; justify-content: center; padding: 8px 10px; }
-  .store strong { font-size: 1rem; }
-  .store { flex: 1 1 calc(50% - 5px); min-width: 0; justify-content: center; padding: 7px 8px; }
+  .btn.header-cta { padding: 8px 14px; font-size: 0.82rem; }
 }
 
 /* ---------- Utility classes (replace inline styles so the Content Security Policy can block them) ---------- */
@@ -455,8 +534,9 @@ mark.todo { background: #fff1a8; color: inherit; padding: 0 3px; border-radius: 
 .hero.hero-photo {
   display: flex;
   align-items: center;
-  aspect-ratio: 1376 / 768;          /* show the whole picture on wide screens */
-  min-height: 560px;
+  /* show the whole picture on wide screens. (aspect-ratio + min-height would
+     force a 1003px minimum width and scroll sideways at 901–1000px.) */
+  min-height: max(560px, calc(100vw * 768 / 1376));
   padding: 48px 0;
   background:
     linear-gradient(90deg, rgba(1, 40, 24, 0.55) 0%, rgba(1, 40, 24, 0.25) 38%, rgba(1, 40, 24, 0) 55%),
@@ -494,8 +574,6 @@ mark.todo { background: #fff1a8; color: inherit; padding: 0 3px; border-radius: 
 
 /* ---------- Phones: calmer, roomier hero ---------- */
 @media (max-width: 560px) {
-  .site-header .wrap { min-height: 64px; }
-  .nav { top: 64px; }
   .hero.hero-photo { padding-top: 28px; }
 
   .pill {
@@ -523,13 +601,6 @@ mark.todo { background: #fff1a8; color: inherit; padding: 0 3px; border-radius: 
   .arrow-link { font-size: 0.98rem; }
   .soft-link { font-size: 0.9rem; }
 
-  /* the two store buttons side by side */
-  .store-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
-  .store { min-width: 0; padding: 8px 10px; gap: 8px; justify-content: center; }
-  .store svg { width: 22px; height: 22px; }
-  .store small { font-size: 0.6rem; }
-  .store strong { font-size: 0.95rem; }
-
   .trust-row { font-size: 0.82rem; gap: 6px 14px; }
 }
 
@@ -546,13 +617,14 @@ mark.todo { background: #fff1a8; color: inherit; padding: 0 3px; border-radius: 
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
   transition: transform 0.15s, box-shadow 0.15s;
 }
-.store:hover { color: #1f1f1f; transform: translateY(-1px); box-shadow: 0 10px 22px rgba(0, 0, 0, 0.26); }
+.store:hover { color: #1f1f1f; }
+@media (hover: hover) { .store:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(0, 0, 0, 0.26); } }
 .store svg { width: 20px; height: 20px; fill: #000; }
 .store small { font-size: 0.58rem; color: #5f6368; opacity: 1; font-weight: 500; }
 .store strong { font-size: 0.92rem; font-weight: 600; letter-spacing: -0.01em; }
 @media (max-width: 560px) {
   /* keep them compact instead of stretching across the screen */
-  .store-row { display: flex; gap: 8px; }
+  .store-row { display: flex; gap: 8px; margin-bottom: 18px; }
   .store { flex: 0 0 auto; padding: 6px 12px 6px 10px; border-radius: 11px; }
   .store svg { width: 18px; height: 18px; }
   .store small { font-size: 0.55rem; }

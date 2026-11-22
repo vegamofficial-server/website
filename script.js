@@ -52,17 +52,56 @@ document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('[data-hide-if-empty="instagram"]').forEach(function (el) { el.style.display = 'none'; });
   }
 
-  // Mobile menu toggle
+  // Mobile menu (drawer below the header, ≤900px — keep in sync with styles.css)
   var toggle = document.querySelector('.nav-toggle');
   var nav = document.querySelector('.nav');
+  var backdrop = document.querySelector('.nav-backdrop');
+  var header = document.querySelector('.site-header');
+  var mobile = window.matchMedia('(max-width: 900px)');
   if (toggle && nav) {
-    toggle.addEventListener('click', function () {
-      var open = nav.classList.toggle('open');
+    var isOpen = function () { return nav.classList.contains('open'); };
+
+    var setOpen = function (open, restoreFocus) {
+      nav.classList.toggle('open', open);
+      if (backdrop) backdrop.classList.toggle('open', open);
+      document.documentElement.classList.toggle('nav-open', open);
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
+      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      if (open) {
+        var first = nav.querySelector('a');
+        if (first) first.focus({ preventScroll: true });
+      } else if (restoreFocus) {
+        toggle.focus({ preventScroll: true });
+      }
+    };
+
+    toggle.addEventListener('click', function () { setOpen(!isOpen(), false); });
+    if (backdrop) backdrop.addEventListener('click', function () { setOpen(false, true); });
     nav.querySelectorAll('a').forEach(function (a) {
-      a.addEventListener('click', function () { nav.classList.remove('open'); });
+      a.addEventListener('click', function () { if (isOpen()) setOpen(false, false); });
     });
+
+    document.addEventListener('keydown', function (e) {
+      if (!isOpen()) return;
+      if (e.key === 'Escape') { e.preventDefault(); setOpen(false, true); return; }
+      // Keep Tab focus inside the header (logo, waitlist, menu button, links) while open
+      if (e.key === 'Tab' && header) {
+        var items = Array.prototype.filter.call(
+          header.querySelectorAll('a[href], button'),
+          function (el) { return el.offsetWidth || el.offsetHeight || el.getClientRects().length; }
+        );
+        if (!items.length) return;
+        var firstEl = items[0], lastEl = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === firstEl) { e.preventDefault(); lastEl.focus(); }
+        else if (!e.shiftKey && document.activeElement === lastEl) { e.preventDefault(); firstEl.focus(); }
+        else if (!header.contains(document.activeElement)) { e.preventDefault(); firstEl.focus(); }
+      }
+    });
+
+    // Rotating a tablet / resizing to desktop width: drop the open state
+    var onChange = function (e) { if (!e.matches && isOpen()) setOpen(false, false); };
+    if (mobile.addEventListener) mobile.addEventListener('change', onChange);
+    else if (mobile.addListener) mobile.addListener(onChange);
   }
 
   // Current year in the footer
