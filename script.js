@@ -116,8 +116,291 @@ document.addEventListener('DOMContentLoaded', function () {
     setHeaderHeight();
   }
 
+  setupBooking();
+
   // Current year in the footer
   document.querySelectorAll('.year').forEach(function (el) {
     el.textContent = new Date().getFullYear();
   });
 });
+
+
+/* ============================================================
+   BOOK NOW — same "Pick date & time" sheet as the app.
+   A button on every service card opens it.
+
+   The customer picks how long they need (30 min, 1 hr, 1.5 hr, 2 hr).
+   Booking gap: the first slot starts 2 hours after the customer
+   opens the sheet (rounded up to :00 or :30), and the next slots
+   follow at steps of the visit length:
+     opened 11:30 AM, 30 min → 1:30, 2:00, 2:30, 3:00 …
+     opened 11:30 AM, 1 hr   → 1:30, 2:30, 3:30 …
+     opened 11:00 AM, 1 hr   → 1:00, 2:00, 3:00 …
+   Other days keep the same rhythm from 8 AM. If the 2-hour mark is
+   after working hours, the next morning is offered. Never before
+   the soft launch. Confirming opens WhatsApp with the booking filled in
+   (the website has no server).
+   ============================================================ */
+var VEGAM_BOOKING = {
+  whatsapp: "919995588303",
+  launch: new Date(2026, 11, 8, 0, 0, 0),   // 8 December 2026 (months count from 0)
+  gapMinutes: 120,                          // booking gap: 2 hours
+  roundTo: 30,                              // slots start on :00 or :30
+  dayStart: 8 * 60,                         // first slot 8 AM (minutes from midnight)
+  dayEnd: 20 * 60,                          // last slot must end by 8 PM
+  durations: [30, 60, 90, 120],             // visit lengths the customer can pick (minutes)
+  defaultDuration: 60,
+  days: 14,                                 // how many day chips to show
+  groups: [['Morning', 12 * 60], ['Afternoon', 16 * 60], ['Evening', 24 * 60]]   // name, starts before
+};
+
+function setupBooking() {
+  var dialog = document.getElementById('book-dialog');
+  var cards = document.querySelectorAll('.service');
+  if (!dialog || !cards.length) return;
+
+  var B = VEGAM_BOOKING;
+  var $ = function (id) { return document.getElementById(id); };
+  var lenBox = $('book-len');
+  var form = $('book-form'), sub = $('book-sub'), daysBox = $('book-days'), slotsBox = $('book-slots');
+  var monthEl = $('book-month'), earliestBtn = $('book-earliest'), earliestTxt = $('book-earliest-text');
+  var sumDay = $('book-sum-day'), sumTime = $('book-sum-time'), confirmBtn = $('book-confirm');
+  var areaSel = $('book-area'), nameIn = $('book-name'), errorBox = $('book-error');
+
+  var WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+  var dayOnly = function (d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+  var addDays = function (d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  var sameDay = function (a, b) { return a && b && a.toDateString() === b.toDateString(); };
+  var at = function (day, min) { return new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, min); };
+  // 750 → "12:30 PM"; short form drops ":00" → "8 AM" (like the app)
+  var clock = function (min, short) {
+    var h = Math.floor(min / 60) % 24, m = min % 60;
+    var mm = (short && m === 0) ? '' : ':' + (m < 10 ? '0' : '') + m;
+    return (h % 12 || 12) + mm + ' ' + (h < 12 ? 'AM' : 'PM');
+  };
+  var lenName = function (d) { return d < 60 ? d + ' min' : (d / 60) + ' hr'; };
+  var slotRange = function (min) { return clock(min) + ' - ' + clock(min + state.dur); };
+  var dayName = function (d) { return WD[d.getDay()] + ', ' + d.getDate() + ' ' + MO[d.getMonth()]; };
+  var today = function () { return dayOnly(new Date(Date.now())); };
+  var dayLabel = function (d) {
+    if (sameDay(d, today())) return 'Today';
+    if (sameDay(d, addDays(today(), 1))) return 'Tomorrow';
+    return null;
+  };
+
+  // Work out, from the time right now: the earliest start, and the slot alignment (:00 or :30)
+  var plan = null;
+  var makePlan = function () {
+    var now = new Date(Date.now());
+    now.setSeconds(0, 0);
+    var t = new Date(now.getTime() + B.gapMinutes * 60000);
+    var mins = t.getHours() * 60 + t.getMinutes();
+    var up = Math.ceil(mins / B.roundTo) * B.roundTo - mins;     // round up to :00 / :30
+    t = new Date(t.getTime() + up * 60000);
+    var anchor = t.getHours() * 60 + t.getMinutes();               // first slot time, e.g. 1:30 PM = 810
+    var earliest = t < B.launch ? new Date(B.launch) : t;
+    plan = { earliest: earliest, anchor: anchor };
+  };
+  // Slots for one day: steps of the visit length, in rhythm with the first slot, from the earliest start
+  var slotsFor = function (day) {
+    var list = [], step = state.dur;
+    var start = B.dayStart + (((plan.anchor - B.dayStart) % step) + step) % step;
+    for (var m = start; m + step <= B.dayEnd; m += step) {
+      if (at(day, m) >= plan.earliest) list.push(m);
+    }
+    return list;
+  };
+  var isOpen = function (day, min) { return min !== null && slotsFor(day).indexOf(min) !== -1; };
+  var firstSlot = function () {
+    var d = dayOnly(plan.earliest);
+    for (var i = 0; i < 3; i++, d = addDays(d, 1)) {
+      var s = slotsFor(d);
+      if (s.length) return { day: d, min: s[0] };
+    }
+    return null;
+  };
+
+  var state = { service: '', day: null, min: null, first: null, trigger: null, dur: B.defaultDuration };
+
+  // Visit length buttons
+  var renderLen = function () {
+    lenBox.innerHTML = '';
+    B.durations.forEach(function (d) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = lenName(d);
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', d === state.dur ? 'true' : 'false');
+      if (d === state.dur) b.className = 'on';
+      b.addEventListener('click', function () {
+        if (d === state.dur) return;
+        var keepDay = state.day;
+        state.dur = d;
+        makePlan();
+        state.first = firstSlot();
+        if (!state.first) return;
+        // stay on the same day if it still has slots, starting from its first one
+        var s = keepDay ? slotsFor(keepDay) : [];
+        if (s.length) { state.day = keepDay; state.min = s[0]; }
+        else { state.day = state.first.day; state.min = state.first.min; }
+        render();
+      });
+      lenBox.appendChild(b);
+    });
+  };
+
+  // "Book now" button on each card
+  cards.forEach(function (card) {
+    var h = card.querySelector('h3'), body = card.querySelector('.body');
+    if (!h || !body) return;
+    var name = h.textContent.trim();
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-green btn-book';
+    btn.textContent = 'Book now';
+    btn.setAttribute('aria-label', 'Book ' + name);
+    btn.addEventListener('click', function () { openBooking(name, btn); });
+    body.appendChild(btn);
+  });
+
+  var renderDays = function () {
+    daysBox.innerHTML = '';
+    for (var i = 0; i < B.days; i++) {
+      (function (d) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'book-day' + (sameDay(d, state.day) ? ' on' : '');
+        b.setAttribute('role', 'radio');
+        b.setAttribute('aria-checked', sameDay(d, state.day) ? 'true' : 'false');
+        b.setAttribute('aria-label', dayName(d));
+        var wd = document.createElement('span'); wd.className = 'wd'; wd.textContent = WD[d.getDay()];
+        if (d.getDay() === 0 || d.getDay() === 6) wd.classList.add('wknd');
+        var num = document.createElement('strong'); num.textContent = d.getDate();
+        var lab = document.createElement('small'); lab.textContent = dayLabel(d) || MO[d.getMonth()];
+        b.appendChild(wd); b.appendChild(num); b.appendChild(lab);
+        b.addEventListener('click', function () {
+          state.day = d;
+          if (!isOpen(d, state.min)) state.min = slotsFor(d)[0] === undefined ? null : slotsFor(d)[0];
+          render();
+        });
+        daysBox.appendChild(b);
+      })(addDays(state.first.day, i));
+    }
+  };
+
+  var renderSlots = function () {
+    slotsBox.innerHTML = '';
+    var slots = slotsFor(state.day);
+    var from = 0;
+    B.groups.forEach(function (g) {
+      var inGroup = slots.filter(function (m) { return m >= from && m < g[1]; });
+      from = g[1];
+      if (!inGroup.length) return;     // hide a group with no slots left (e.g. morning, later today)
+      var head = document.createElement('p'); head.className = 'book-group'; head.textContent = g[0];
+      var grid = document.createElement('div'); grid.className = 'book-slots';
+      grid.setAttribute('role', 'radiogroup'); grid.setAttribute('aria-label', g[0] + ' times');
+      inGroup.forEach(function (m) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'book-slot';
+        var on = state.min === m;
+        b.setAttribute('role', 'radio');
+        b.setAttribute('aria-checked', on ? 'true' : 'false');
+        if (on) { b.classList.add('on'); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4L18 8"/></svg>'; }
+        b.appendChild(document.createTextNode(clock(m, true)));
+        b.addEventListener('click', function () { state.min = m; render(); });
+        grid.appendChild(b);
+      });
+      slotsBox.appendChild(head);
+      slotsBox.appendChild(grid);
+    });
+  };
+
+  var render = function () {
+    var f = state.first;
+    earliestTxt.textContent = (dayLabel(f.day) || dayName(f.day)) + ' · ' + slotRange(f.min);
+    var onEarliest = sameDay(state.day, f.day) && state.min === f.min;
+    earliestBtn.classList.toggle('on', onEarliest);
+    earliestBtn.setAttribute('aria-pressed', onEarliest ? 'true' : 'false');
+    renderLen();
+    sub.textContent = state.service + ' · ' + lenName(state.dur);
+    monthEl.textContent = MONTH[state.day.getMonth()] + ' ' + state.day.getFullYear();
+    renderDays();
+    renderSlots();
+    sumDay.textContent = dayName(state.day);
+    if (state.min !== null) {
+      sumTime.textContent = slotRange(state.min) + ' · ' + lenName(state.dur);
+      confirmBtn.textContent = 'Confirm ' + dayName(state.day) + ' · ' + clock(state.min);
+      confirmBtn.disabled = false;
+    } else {
+      sumTime.textContent = 'Pick a time';
+      confirmBtn.textContent = 'Pick a time';
+      confirmBtn.disabled = true;
+    }
+    showError('');
+  };
+
+  var showError = function (msg) { errorBox.textContent = msg; errorBox.hidden = !msg; };
+
+  // Recalculate from the current time; keep the customer's pick if it still fits
+  var refresh = function () {
+    makePlan();
+    state.first = firstSlot();
+    if (!state.first) return false;
+    if (!state.day || !isOpen(state.day, state.min)) { state.day = state.first.day; state.min = state.first.min; }
+    return true;
+  };
+
+  function openBooking(service, trigger) {
+    state.service = service;
+    state.trigger = trigger;
+    state.day = null; state.min = null;   // each opening starts from the earliest slot
+    if (!refresh()) return;
+    render();
+    if (dialog.showModal) dialog.showModal(); else dialog.setAttribute('open', '');
+    document.documentElement.classList.add('book-open');
+    // show the picked day chip without losing the row's side padding
+    var on = daysBox.querySelector('.on');
+    var first = daysBox.firstElementChild;
+    daysBox.scrollLeft = (on && first) ? on.getBoundingClientRect().left - first.getBoundingClientRect().left : 0;
+  }
+  var closeBooking = function () { if (dialog.close) dialog.close(); else dialog.removeAttribute('open'); };
+
+  earliestBtn.addEventListener('click', function () {
+    state.day = state.first.day; state.min = state.first.min; render();
+    daysBox.scrollLeft = 0;
+  });
+  dialog.addEventListener('close', function () {
+    document.documentElement.classList.remove('book-open');
+    if (state.trigger) state.trigger.focus({ preventScroll: true });
+  });
+  dialog.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', closeBooking); });
+  dialog.addEventListener('click', function (e) { if (e.target === dialog) closeBooking(); });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var picked = { day: state.day, min: state.min };
+    refresh();
+    if (!sameDay(picked.day, state.day) || picked.min !== state.min) {
+      // time moved on while the sheet was open: the slots were updated
+      render();
+      showError('The times have been updated to keep a 2-hour gap. Please check your time and confirm again.');
+      return;
+    }
+    var name = nameIn.value.replace(/\s+/g, ' ').trim().slice(0, 60);
+    var lines = [
+      'Hi Vegam, I would like to book a visit.',
+      '',
+      'Service: ' + state.service,
+      'Date: ' + dayName(state.day) + ' ' + state.day.getFullYear(),
+      'Time: ' + slotRange(state.min) + ' (' + lenName(state.dur) + ')',
+      'Area: ' + areaSel.value
+    ];
+    if (name) lines.push('Name: ' + name);
+    window.open('https://wa.me/' + B.whatsapp + '?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
+    closeBooking();
+  });
+}
