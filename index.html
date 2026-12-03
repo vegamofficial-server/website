@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..800&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261203f">
+  <link rel="stylesheet" href="styles.css?v=20261203g">
   <script src="splash.js?v=20261203"></script>
 </head>
 <body>
@@ -257,6 +257,46 @@
     </section>
   </main>
 
+  <!-- ================= SERVICE AREA POP-UP =================
+       Shown right after the splash (once per visit, and not again once an area is picked).
+       Picking a served area fills it into the booking window. Handled in script.js. -->
+  <dialog class="area-dialog" id="area-dialog" aria-labelledby="area-title">
+    <div class="area-card">
+      <button class="book-close" type="button" aria-label="Close" data-area-close>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+
+      <div class="area-step" id="area-ask">
+        <span class="area-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
+        <p class="eyebrow">Now serving Kochi</p>
+        <h2 id="area-title">Do we serve <span class="hl">your area?</span></h2>
+        <p class="area-lead">Pick where your home is.</p>
+        <div class="area-choices">
+          <button type="button" data-area="Kakkanad">Kakkanad</button>
+          <button type="button" data-area="Infopark">Infopark</button>
+          <button type="button" data-area="Edachira">Edachira</button>
+          <button type="button" data-area="" class="other">Somewhere else</button>
+        </div>
+      </div>
+
+      <div class="area-step" id="area-yes" hidden>
+        <span class="area-icon ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4L18 8"/></svg></span>
+        <h2>Yes, we serve <span class="hl" id="area-yes-name">your area</span>!</h2>
+        <p class="area-lead">Trained, verified Vegam Partners, from 8 December. Pick a service and book a time that suits you.</p>
+        <a class="btn btn-green btn-lg area-cta" href="#services" data-area-close>Book a visit</a>
+        <button class="area-back" type="button" data-area-back>Change area</button>
+      </div>
+
+      <div class="area-step" id="area-no" hidden>
+        <span class="area-icon soon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+        <h2>We're not there <span class="hl">yet.</span></h2>
+        <p class="area-lead">We're starting with Kakkanad, Infopark and Edachira. Join the waitlist and we'll tell you when we reach you.</p>
+        <a class="btn btn-green btn-lg area-cta" data-link="waitlist" href="https://wa.me/919995588303?text=Hi%20Vegam%2C%20please%20add%20me%20to%20the%20waitlist.%20My%20area%20is%3A%20" target="_blank" rel="noopener noreferrer">Join the waitlist</a>
+        <button class="area-back" type="button" data-area-back>Change area</button>
+      </div>
+    </div>
+  </dialog>
+
   <!-- ================= BOOKING DIALOG =================
        Same layout as the app's "Pick date & time" sheet.
        Opened by the "Book now" buttons on each service card (added by script.js).
@@ -369,6 +409,6 @@
   </footer>
 
   <script src="metricool.js?v=20261124"></script>
-  <script src="script.js?v=20261203f"></script>
+  <script src="script.js?v=20261203g"></script>
 </body>
 </html>

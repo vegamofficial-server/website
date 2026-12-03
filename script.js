@@ -33,6 +33,8 @@ if (window.top !== window.self) {
     done = true;
     setTimeout(function () {
       root.classList.add('splash-done');
+      // tell the service-area pop-up it can appear (after the splash has lifted)
+      setTimeout(function () { document.dispatchEvent(new Event('vegam:splash-done')); }, 450);
       setTimeout(function () {
         var s = document.getElementById('splash');
         if (s && s.parentNode) s.parentNode.removeChild(s);
@@ -142,6 +144,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   setupBooking();
+  setupAreaPopup();
 
   // Current year in the footer
   document.querySelectorAll('.year').forEach(function (el) {
@@ -383,6 +386,8 @@ function setupBooking() {
     state.service = service;
     state.trigger = trigger;
     state.day = null; state.min = null;   // each opening starts from the earliest slot
+    var savedArea = getSavedArea();       // area picked in the service-area pop-up
+    if (savedArea) areaSel.value = savedArea;
     if (!refresh()) return;
     render();
     if (dialog.showModal) dialog.showModal(); else dialog.setAttribute('open', '');
@@ -473,4 +478,78 @@ function setupBooking() {
     window.open('https://wa.me/' + B.whatsapp + '?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
     closeBooking();
   });
+}
+
+/* ============================================================
+   SERVICE AREA POP-UP — appears just after the splash and asks
+   where the customer's home is. A served area is remembered and
+   filled into the booking window; "Somewhere else" offers the
+   waitlist. Shown once per visit, never again once an area is picked.
+   ============================================================ */
+var VEGAM_AREAS = ['Kakkanad', 'Infopark', 'Edachira'];
+
+function getSavedArea() {
+  try {
+    var a = localStorage.getItem('vegamArea');
+    return VEGAM_AREAS.indexOf(a) !== -1 ? a : '';
+  } catch (e) { return ''; }
+}
+
+function setupAreaPopup() {
+  var dlg = document.getElementById('area-dialog');
+  if (!dlg || !dlg.showModal) return;
+  var root = document.documentElement;
+  var steps = { ask: document.getElementById('area-ask'), yes: document.getElementById('area-yes'), no: document.getElementById('area-no') };
+  var yesName = document.getElementById('area-yes-name');
+
+  var show = function (name) {
+    Object.keys(steps).forEach(function (k) { steps[k].hidden = k !== name; });
+    var focusMe = steps[name].querySelector('button, a');
+    if (focusMe) focusMe.focus({ preventScroll: true });
+  };
+  var close = function () { if (dlg.open) dlg.close(); };
+
+  dlg.querySelectorAll('[data-area]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var area = b.getAttribute('data-area');
+      if (area) {
+        try { localStorage.setItem('vegamArea', area); } catch (e) {}
+        yesName.textContent = area;
+        show('yes');
+      } else {
+        show('no');
+      }
+    });
+  });
+  dlg.querySelectorAll('[data-area-back]').forEach(function (b) { b.addEventListener('click', function () { show('ask'); }); });
+  dlg.querySelectorAll('[data-area-close]').forEach(function (b) { b.addEventListener('click', close); });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); });
+  dlg.addEventListener('close', function () {
+    root.classList.remove('area-open');
+    try { sessionStorage.setItem('vegamAreaAsked', '1'); } catch (e) {}
+  });
+
+  // Should it appear at all?
+  var asked = false;
+  try { asked = !!sessionStorage.getItem('vegamAreaAsked'); } catch (e) {}
+  if (asked || getSavedArea()) return;
+
+  var opened = false;
+  var open = function () {
+    if (opened) return;
+    opened = true;
+    // don't interrupt someone who is already booking
+    var book = document.getElementById('book-dialog');
+    if (book && book.open) return;
+    show('ask');
+    dlg.showModal();
+    root.classList.add('area-open');
+  };
+  var splashShowing = root.classList.contains('splash-js') && !root.classList.contains('no-splash') && !root.classList.contains('splash-done');
+  if (splashShowing) {
+    document.addEventListener('vegam:splash-done', open);
+    setTimeout(open, 4500);              // in case the splash event never comes
+  } else {
+    setTimeout(open, 700);
+  }
 }

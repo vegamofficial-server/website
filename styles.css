@@ -845,3 +845,46 @@ html.splash-js:not(.no-splash):not(.splash-done) body { overflow: hidden; }
   .splash-done .splash { transform: none; }
   .splash-line, .splash-dot, .splash-word { animation: none; stroke-dashoffset: 0; fill-opacity: 1; transform: none; opacity: 1; }
 }
+
+/* ---------- Service area pop-up (home page, after the splash) ---------- */
+.area-dialog {
+  width: min(420px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0; border: none; border-radius: 28px;
+  background: var(--paper); color: var(--ink);
+  box-shadow: 0 24px 60px rgba(29, 42, 34, 0.25);
+}
+.area-dialog[open] { animation: area-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.1); }
+.area-dialog::backdrop { background: rgba(29, 42, 34, 0.55); }
+html.area-open, html.area-open body { overflow: hidden; }
+.area-card { position: relative; padding: 30px 26px 24px; text-align: center; }
+.area-card .book-close { position: absolute; top: 14px; right: 14px; }
+.area-step[hidden] { display: none; }
+.area-icon { width: 60px; height: 60px; margin: 0 auto 14px; border-radius: 50%; display: grid; place-items: center; background: var(--green-soft); }
+.area-icon svg { width: 28px; height: 28px; fill: none; stroke: var(--green); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.area-icon.ok { background: var(--green); }
+.area-icon.ok svg { stroke: var(--white); stroke-width: 2.6; }
+.area-icon.soon { background: var(--cream); }
+.area-card .eyebrow { margin: 0 0 6px; }
+.area-card h2 { margin: 0 0 8px; font-family: var(--serif); font-weight: 700; font-size: 1.6rem; line-height: 1.2; }
+.area-lead { margin: 0 0 20px; color: var(--muted); font-size: 0.95rem; }
+.area-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.area-choices button {
+  min-height: 52px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 16px;
+  background: var(--paper); color: var(--ink); font: inherit; font-weight: 600; font-size: 0.98rem; cursor: pointer;
+}
+.area-choices button:hover { border-color: var(--green); background: #f4f8f5; color: var(--green); }
+.area-choices button.other { font-weight: 500; color: var(--muted); border-style: dashed; }
+.area-cta { width: 100%; }
+.area-back { margin-top: 12px; border: none; background: none; color: var(--muted); font: inherit; font-size: 0.88rem; text-decoration: underline; cursor: pointer; padding: 6px; }
+.area-card :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+@keyframes area-in { from { opacity: 0; transform: translateY(16px) scale(0.97); } }
+
+/* Phones: slide up from the bottom, like the booking sheet */
+@media (max-width: 560px) {
+  .area-dialog { width: 100vw; max-width: 100vw; margin: auto 0 0; border-radius: 28px 28px 0 0; }
+  .area-dialog[open] { animation-name: area-up; }
+  .area-card { padding: 28px 18px 22px; }
+  @keyframes area-up { from { transform: translateY(100%); } }
+}
+@media (prefers-reduced-motion: reduce) { .area-dialog[open] { animation: none; } }
