@@ -19,6 +19,31 @@ if (window.top !== window.self) {
   catch (e) { document.documentElement.style.display = 'none'; }
 }
 
+// Loading splash (home page): lift it away once the page has loaded and the
+// logo animation has had time to finish (about 1.5 s; less with reduced motion).
+(function () {
+  var root = document.documentElement;
+  if (!root.classList.contains('splash-js') || root.classList.contains('no-splash')) return;
+  var start = Date.now();
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var minShow = reduced ? 500 : 1550;
+  var done = false;
+  var finish = function () {
+    if (done) return;
+    done = true;
+    setTimeout(function () {
+      root.classList.add('splash-done');
+      setTimeout(function () {
+        var s = document.getElementById('splash');
+        if (s && s.parentNode) s.parentNode.removeChild(s);
+      }, 700);
+    }, Math.max(0, minShow - (Date.now() - start)));
+  };
+  if (document.readyState === 'complete') finish();
+  else window.addEventListener('load', finish);
+  setTimeout(finish, 3000);   // slow connection: don't keep people waiting
+})();
+
 // Safety check: only accept https links to the expected sites, so a typo or a
 // tampered value can never turn a button into a "javascript:" or phishing link.
 function safeUrl(value, allowedHosts) {
@@ -380,6 +405,50 @@ function setupBooking() {
   dialog.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', closeBooking); });
   dialog.addEventListener('click', function (e) { if (e.target === dialog) closeBooking(); });
 
+  // ---- Share my location (phone GPS → Google Maps link in the WhatsApp message) ----
+  // Nothing is stored or sent anywhere by the website: the link only goes into
+  // the WhatsApp message the customer sends themselves.
+  var loc = null;
+  var locBox = $('book-loc'), locBtn = $('book-loc-btn'), locTitle = $('book-loc-title');
+  var locNote = $('book-loc-note'), locRemove = $('book-loc-remove');
+  var LOC_HINT = 'So your Vegam Partner finds your home easily (optional)';
+  var setLoc = function (status, title, note) {
+    locBox.className = 'book-loc' + (status ? ' ' + status : '');
+    locTitle.textContent = title;
+    locNote.textContent = note;
+    locRemove.hidden = status !== 'done';
+    locBtn.disabled = status === 'busy';
+    locBtn.setAttribute('aria-pressed', status === 'done' ? 'true' : 'false');
+  };
+  var clearLoc = function () { loc = null; setLoc('', 'Share my location', LOC_HINT); };
+
+  // The site's Permissions-Policy header (set in Cloudflare) must allow geolocation=(self)
+  var policy = document.permissionsPolicy || document.featurePolicy;
+  var policyBlocks = !!(policy && policy.allowsFeature && !policy.allowsFeature('geolocation'));
+  if (!('geolocation' in navigator) || policyBlocks) {
+    setLoc('fail', 'Location not available', 'This browser can\'t share location. You can send it on WhatsApp instead.');
+    locBtn.disabled = true;
+  } else {
+    locBtn.addEventListener('click', function () {
+      setLoc('busy', 'Finding your location…', 'Allow location access if your phone asks.');
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        loc = {
+          lat: pos.coords.latitude.toFixed(6),
+          lng: pos.coords.longitude.toFixed(6),
+          acc: Math.round(pos.coords.accuracy || 0)
+        };
+        setLoc('done', 'Location added', loc.acc ? 'Accurate to about ' + loc.acc + ' m' : 'Your current location will be sent');
+      }, function (err) {
+        loc = null;
+        var msg = err && err.code === 1
+          ? 'Location permission was blocked. Turn it on in your browser settings, or send it on WhatsApp.'
+          : 'Couldn\'t get your location. Tap to try again, or send it on WhatsApp.';
+        setLoc('fail', 'Share my location', msg);
+      }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+    });
+    locRemove.addEventListener('click', clearLoc);
+  }
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var picked = { day: state.day, min: state.min };
@@ -400,6 +469,7 @@ function setupBooking() {
       'Area: ' + areaSel.value
     ];
     if (name) lines.push('Name: ' + name);
+    if (loc) lines.push('Location: https://maps.google.com/?q=' + loc.lat + ',' + loc.lng);
     window.open('https://wa.me/' + B.whatsapp + '?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
     closeBooking();
   });

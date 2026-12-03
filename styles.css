@@ -774,3 +774,74 @@ html.book-open, html.book-open body { overflow: hidden; }
 .book-len button:hover { border-color: var(--green); }
 .book-len button.on { background: var(--green-soft); border-color: var(--green); color: var(--green); font-weight: 600; }
 @media (max-width: 560px) { .book-len { gap: 8px; } .book-len button { font-size: 0.86rem; } }
+
+/* Share my location */
+.book-loc { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+.book-loc-btn {
+  flex: 1; display: flex; align-items: center; gap: 12px; text-align: left;
+  padding: 12px 14px; border: 1.5px dashed var(--green); border-radius: 16px;
+  background: var(--paper); color: var(--ink);
+}
+.book-loc-btn:hover:not(:disabled) { background: #f4f8f5; }
+.book-loc-btn:disabled { cursor: default; }
+.book-loc .pin { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--green-soft); }
+.book-loc .pin svg { width: 20px; height: 20px; fill: none; stroke: var(--green); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.book-loc .txt { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.book-loc strong { font-weight: 600; font-size: 0.98rem; color: var(--green); }
+.book-loc small { color: var(--muted); font-size: 0.84rem; }
+.book-loc .tick { flex: none; width: 24px; height: 24px; border-radius: 50%; display: none; place-items: center; background: var(--green); }
+.book-loc .tick svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.book-loc.busy .pin { animation: book-pulse 1s ease-in-out infinite; }
+@keyframes book-pulse { 50% { opacity: 0.45; } }
+.book-loc.done .book-loc-btn { border-style: solid; background: #f4f8f5; }
+.book-loc.done .tick { display: grid; }
+.book-loc.fail .book-loc-btn { border-color: #c0392b; }
+.book-loc.fail small { color: #8a1c12; }
+.book-loc-remove {
+  flex: none; border: none; background: none; color: var(--muted);
+  font-size: 0.86rem; text-decoration: underline; padding: 8px 4px;
+}
+.book-loc-remove[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .book-loc.busy .pin { animation: none; } }
+
+/* ---------- Loading splash (home page) ---------- */
+.splash {
+  position: fixed; inset: 0; z-index: 1000;
+  display: grid; place-items: center;
+  background: var(--green);
+  transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.7, 0, 0.3, 1), visibility 0s linear 0.55s;
+  /* safety net: if scripts never run, it still goes away */
+  animation: splash-auto-hide 0.4s ease 4s forwards;
+}
+.splash-inner { display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.splash-mark { width: 96px; height: auto; overflow: visible; }
+.splash-line {
+  fill: var(--cream); fill-opacity: 0;
+  stroke: var(--cream); stroke-width: 7; stroke-linejoin: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation: splash-draw 0.9s cubic-bezier(0.6, 0, 0.3, 1) 0.1s forwards, splash-fill 0.35s ease 0.8s forwards;
+}
+.splash-dot {
+  fill: var(--cream); transform-box: fill-box; transform-origin: center; transform: scale(0);
+  animation: splash-pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) 0.95s forwards;
+}
+.splash-word { width: 140px; height: auto; opacity: 0; transform: translateY(8px); animation: splash-rise 0.45s ease 1.05s forwards; }
+
+@keyframes splash-draw { to { stroke-dashoffset: 0; } }
+@keyframes splash-fill { to { fill-opacity: 1; } }
+@keyframes splash-pop { to { transform: scale(1); } }
+@keyframes splash-rise { to { opacity: 1; transform: none; } }
+@keyframes splash-auto-hide { to { opacity: 0; visibility: hidden; } }
+
+/* script.js adds .splash-done once the page has loaded and the logo has finished */
+.splash-done .splash { opacity: 0; transform: translateY(-100%); visibility: hidden; animation: none; }
+/* seen already this visit, or no JavaScript at all: never show it */
+.no-splash .splash, html:not(.splash-js) .splash { display: none; }
+/* stop the page scrolling underneath while it shows */
+html.splash-js:not(.no-splash):not(.splash-done) body { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  .splash { transition: opacity 0.3s ease, visibility 0s linear 0.3s; }
+  .splash-done .splash { transform: none; }
+  .splash-line, .splash-dot, .splash-word { animation: none; stroke-dashoffset: 0; fill-opacity: 1; transform: none; opacity: 1; }
+}
