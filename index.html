@@ -97,7 +97,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="preload" href="assets/fonts/dmsans-latin.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=20261206c">
+  <link rel="stylesheet" href="styles.css?v=20261206d">
   <script src="splash.js?v=20261203"></script>
 </head>
 <body>
@@ -145,10 +145,14 @@
           <h1>Trusted home help, <span class="hl">done right.</span></h1>
           <p class="lead">Your home, cared for by trained, verified Vegam Partners. No hidden charges.</p>
 
-          <p class="hero-links">
-            <a class="btn btn-green btn-lg hero-book" href="https://wa.me/919995588303?text=Hi%20Vegam%2C%20I%27d%20like%20to%20book%20a%20service." target="_blank" rel="noopener noreferrer">Book now <span aria-hidden="true">→</span></a>
-            <a class="soft-link" data-link="whatsapp" href="https://wa.me/919995588303?text=Hi%20Vegam%2C%20I%27d%20like%20to%20know%20more." target="_blank" rel="noopener noreferrer">or WhatsApp us</a>
-          </p>
+          <div class="hero-links">
+            <!-- BOOK NOW drop-down: the menu of services is built by script.js
+                 from the service cards, and each service opens the booking window. -->
+            <div class="book-menu" id="book-menu">
+              <a class="btn btn-green btn-lg hero-book" id="hero-book" href="#services">Book now <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
+              <div class="book-panel" id="book-panel" hidden></div>
+            </div>
+          </div>
 
           <!--
             STORE BUTTONS — when the app is live:
@@ -492,6 +496,6 @@
 
   <script src="ga4.js?v=20261205"></script>
   <script src="metricool.js?v=20261124"></script>
-  <script src="script.js?v=20261206"></script>
+  <script src="script.js?v=20261206d"></script>
 </body>
 </html>

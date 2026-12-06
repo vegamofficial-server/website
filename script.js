@@ -145,6 +145,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   setupBooking();
   setupAreaPopup();
+  setupBookMenu();
 
   // Current year in the footer
   document.querySelectorAll('.year').forEach(function (el) {
@@ -382,6 +383,7 @@ function setupBooking() {
     return true;
   };
 
+  window.vegamOpenBooking = openBooking;   // used by the hero "Book now" drop-down
   function openBooking(service, trigger) {
     state.service = service;
     state.trigger = trigger;
@@ -521,6 +523,14 @@ function setupAreaPopup() {
       }
     });
   });
+  // "Check your service area" in the hero drop-down opens this pop-up on demand
+  window.vegamAskArea = function () {
+    var book = document.getElementById('book-dialog');
+    if (book && book.open) return;
+    show('ask');
+    if (!dlg.open) dlg.showModal();
+    root.classList.add('area-open');
+  };
   dlg.querySelectorAll('[data-area-back]').forEach(function (b) { b.addEventListener('click', function () { show('ask'); }); });
   dlg.querySelectorAll('[data-area-close]').forEach(function (b) { b.addEventListener('click', close); });
   dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); });
@@ -552,6 +562,81 @@ function setupAreaPopup() {
   } else {
     setTimeout(open, 700);
   }
+}
+
+/* ============================================================
+   HERO "BOOK NOW" DROP-DOWN — one list headed "Services", with a
+   photo of the service under the pointer and a link to check the
+   service area. Picking a service opens the same "Pick date & time"
+   window as the Book now buttons on the cards. Built from the
+   service cards, so it always matches them.
+   ============================================================ */
+function setupBookMenu() {
+  var menu = document.getElementById('book-menu');
+  var btn = document.getElementById('hero-book');
+  var panel = document.getElementById('book-panel');
+  if (!menu || !btn || !panel || !window.vegamOpenBooking) return;
+
+  var items = [];
+  document.querySelectorAll('#services .service').forEach(function (card) {
+    var h = card.querySelector('h3'), img = card.querySelector('img');
+    if (h) items.push({ name: h.textContent.trim(), img: img ? img.getAttribute('src') : '', alt: img ? img.alt : '' });
+  });
+  if (!items.length) return;
+
+  var el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+
+  var list = el('div', 'bp-list');
+  list.appendChild(el('p', 'bp-title', 'Services'));
+  var ul = el('ul', 'bp-items');
+  list.appendChild(ul);
+  var pic = el('div', 'bp-pic');
+  var img = el('img');
+  img.alt = ''; img.decoding = 'async';
+  pic.appendChild(img);
+  var setPic = function (item) { img.src = item.img; img.alt = item.alt; };
+
+  items.forEach(function (item) {
+    var li = el('li');
+    var b = el('button', 'bp-item', item.name);
+    b.type = 'button';
+    b.addEventListener('mouseenter', function () { setPic(item); });
+    b.addEventListener('focus', function () { setPic(item); });
+    b.addEventListener('click', function () { close(); window.vegamOpenBooking(item.name, btn); });
+    li.appendChild(b); ul.appendChild(li);
+  });
+
+  var area = el('button', 'bp-area');
+  area.type = 'button';
+  area.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Check your service area</span>';
+  area.addEventListener('click', function () { close(); if (window.vegamAskArea) window.vegamAskArea(); else location.hash = 'services'; });
+  list.appendChild(area);
+
+  panel.appendChild(list); panel.appendChild(pic);
+
+  btn.setAttribute('role', 'button');
+  btn.setAttribute('aria-haspopup', 'true');
+  btn.setAttribute('aria-controls', 'book-panel');
+  btn.setAttribute('aria-expanded', 'false');
+
+  var isOpen = function () { return !panel.hidden; };
+  var open = function () {
+    setPic(items[0]);
+    panel.hidden = false;
+    menu.classList.add('open');
+    btn.setAttribute('aria-expanded', 'true');
+  };
+  var close = function () {
+    panel.hidden = true;
+    menu.classList.remove('open');
+    btn.setAttribute('aria-expanded', 'false');
+  };
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
+    if (isOpen()) close(); else { open(); ul.querySelector('button').focus({ preventScroll: true }); }
+  });
+  document.addEventListener('click', function (e) { if (isOpen() && !menu.contains(e.target)) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && isOpen()) { close(); btn.focus(); } });
 }
 
 /* ============================================================
