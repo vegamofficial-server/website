@@ -519,13 +519,21 @@ mark.todo { background: #fff1a8; color: inherit; padding: 0 3px; border-radius: 
   padding: 48px 0;
   background:
     linear-gradient(90deg, rgba(247, 244, 236, 0.92) 0%, rgba(247, 244, 236, 0.7) 34%, rgba(247, 244, 236, 0) 55%),
-    url("assets/services/hero-cleaning.webp") center / cover no-repeat,
+    url("assets/services/hero-cleaning.webp?v=2") center / cover no-repeat,
     #f3efe6;
 }
 .hero-photo .hero-grid { display: block; width: 100%; }
 .hero-photo .hero-text { max-width: 540px; }
 .hero-photo h1 { color: var(--green-dark); }
-.hero-photo .hl { color: var(--green); }
+.hero-photo .hl {                   /* "done right." in white on a green highlight */
+  color: var(--white);
+  background: var(--green);
+  padding: 0 0.16em 0.04em;
+  border-radius: 0.14em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.hero-photo .hero-links { align-items: center; }
 .hero-photo .lead { color: #3b4a42; }
 .hero-photo .pill { background: rgba(255, 255, 255, 0.95); border-color: transparent; }
 .hero-photo .arrow-link { color: var(--green-dark); }
@@ -546,7 +554,7 @@ mark.todo { background: #fff1a8; color: inherit; padding: 0 3px; border-radius: 
     background:
       /* fade the top (empty wall) of the photo into the solid green above it */
       linear-gradient(180deg, #e5dccf 0%, #e5dccf 6%, rgba(229, 220, 207, 0) 30%) center bottom / 100% calc(100vw * 2000 / 1493) no-repeat,
-      url("assets/services/hero-cleaning-phone.webp") center bottom / 100% auto no-repeat,
+      url("assets/services/hero-cleaning-phone.webp?v=2") center bottom / 100% auto no-repeat,
       #e5dccf;
   }
 }
