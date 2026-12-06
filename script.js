@@ -551,6 +551,8 @@ function setupAreaPopup() {
     // don't interrupt someone who is already booking
     var book = document.getElementById('book-dialog');
     if (book && book.open) return;
+    var menu = document.getElementById('book-menu');   // or browsing the hero Book now menu
+    if (menu && menu.classList.contains('open')) return;
     show('ask');
     dlg.showModal();
     root.classList.add('area-open');
