@@ -576,18 +576,17 @@ mark.todo { background: #fff1a8; color: inherit; padding: 0 3px; border-radius: 
 @media (max-width: 560px) {
   .hero.hero-photo { padding-top: 28px; }
 
+  /* same single-line round badge as desktop; the text scales with the screen
+     width so the full line (date · areas) fits inside the 16px side gutters */
   .pill {
-    align-items: flex-start;
-    border-radius: 14px;
-    padding: 6px 12px;
-    font-size: 0.78rem;
+    max-width: 100%;
+    gap: 6px;
+    padding: 5px 12px;
+    font-size: clamp(8.5px, calc((100vw - 72px) / 29), 0.82rem);
     line-height: 1.4;
     margin-bottom: 20px;
   }
-  /* badge on two tidy lines: date, then the areas */
-  .pill-sep { display: none; }
-  .pill-place { display: block; font-weight: 500; opacity: 0.8; }
-  .pill .dot { width: 7px; height: 7px; margin-top: 0.36em; flex-shrink: 0; }
+  .pill .dot { width: 7px; height: 7px; flex-shrink: 0; }
 
   .hero h1 {
     font-size: 2.15rem;
