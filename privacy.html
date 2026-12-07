@@ -3,38 +3,47 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'none'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://tracker.metricool.com https://www.googletagmanager.com; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://tracker.metricool.com https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://tracker.metricool.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Privacy Policy – Vegam</title>
   <meta name="description" content="How Vegam collects, uses, shares and protects your personal data, in line with the Digital Personal Data Protection Act, 2023.">
+  <link rel="canonical" href="https://vegamservices.com/privacy.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vegam">
+  <meta property="og:url" content="https://vegamservices.com/privacy.html">
+  <meta property="og:title" content="Privacy Policy – Vegam">
+  <meta property="og:description" content="How Vegam collects, uses, shares and protects your personal data, in line with the Digital Personal Data Protection Act, 2023.">
+  <meta property="og:image" content="https://vegamservices.com/assets/icon.png">
+  <meta property="og:image:alt" content="Vegam logo">
+  <meta property="og:locale" content="en_IN">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Privacy Policy – Vegam">
+  <meta name="twitter:description" content="How Vegam collects, uses, shares and protects your personal data, in line with the Digital Personal Data Protection Act, 2023.">
+  <meta name="twitter:image" content="https://vegamservices.com/assets/icon.png">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..800&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="preload" href="assets/fonts/dmsans-latin.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=20261206d">
 </head>
 <body>
 
   <header class="site-header">
     <div class="wrap">
-      <a href="index.html" class="brand" aria-label="Vegam home">
-        <img class="word" src="assets/wordmark-green.svg" alt="Vegam">
+      <a href="/" class="brand" aria-label="Vegam home">
+        <img class="word" src="assets/wordmark-green.svg" alt="Vegam" width="566" height="148">
       </a>
       <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
-        <svg class="icon-open" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-        <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg>
       </button>
       <nav class="nav" id="site-nav" aria-label="Main">
-        <a href="index.html#why">Why Vegam</a>
-        <a href="index.html#services">Services</a>
-        <a href="index.html#how">How it works</a>
+        <a href="/#why">Why Vegam</a>
+        <a href="/#services">Services</a>
+        <a href="/#how">How it works</a>
         <a href="terms.html">Terms</a>
         <a href="privacy.html" class="active">Privacy</a>
         <a href="contact.html">Contact</a>
       </nav>
-      <div class="nav-backdrop"></div>
-      <a href="https://wa.me/919995588303?text=Hi%20Vegam%2C%20please%20add%20me%20to%20the%20waitlist." data-link="waitlist" target="_blank" rel="noopener noreferrer" class="btn btn-green header-cta">Join waitlist</a>
+      <a href="https://wa.me/919995588303?text=Hi%20Vegam%2C%20please%20add%20me%20to%20the%20waitlist." data-link="waitlist" target="_blank" rel="noopener noreferrer" class="btn btn-green header-cta">Be our first customer</a>
     </div>
   </header>
 
@@ -43,14 +52,14 @@
       <div class="wrap-doc">
         <p class="eyebrow">Legal</p>
         <h1>Privacy Policy</h1>
-        <p class="meta">Last updated: 22 November 2026</p>
+        <p class="meta">Last updated: 5 December 2026</p>
       </div>
     </div>
 
     <article class="doc">
       <div class="wrap-doc">
 
-        <p>This Privacy Policy explains how <strong>Vasudev &amp; Sons Technologies Private Limited</strong> (CIN U62099KL2026PTC106936), registered office at Building No. 303, NSS Building, Kappu, Madakkathanam, Muvattupuzha, Ernakulam – 686670, Kerala ("Vegam", "we", "us") collects, uses, shares and protects your personal data when you use the Vegam app or <a href="https://www.vegamservices.com">www.vegamservices.com</a> (the "Platform").</p>
+        <p>This Privacy Policy explains how <strong>Vasudev &amp; Sons Technologies Private Limited</strong> (CIN U62099KL2026PTC106936), registered office at Building No. 303, NSS Building, Kappu, Madakkathanam, Muvattupuzha, Ernakulam – 686670, Kerala ("Vegam", "we", "us") collects, uses, shares and protects your personal data when you use the Vegam app or <a href="https://vegamservices.com/">vegamservices.com</a> (the "Platform").</p>
         <p>Under the DPDP Act, Vegam is the <strong>Data Fiduciary</strong> for your data, and you are the <strong>Data Principal</strong>. Terms not defined here have the meaning given in our <a href="terms.html">Terms of Service</a>.</p>
 
         <div class="callout">
@@ -152,7 +161,7 @@
             <tbody>
               <tr><td>Assigned Service Professional</td><td>Your name, service address, booking details, and phone number for that booking only</td><td>To reach and serve you. The Service Professional can see your phone number only during an active booking</td></tr>
               <tr><td>Payment partner (Cashfree Payments India Private Limited)</td><td>Amount, payment details you enter on their screen</td><td>To process payments and refunds</td></tr>
-              <tr><td>Technology providers</td><td>Data stored or processed on our behalf by trusted providers of cloud hosting, SMS/WhatsApp OTP delivery, and analytics and crash reporting for the app. For the website: Cloudflare (security and delivery), GitHub Pages (hosting), Google Fonts (fonts) and Google Forms (waitlist)</td><td>To run the Platform</td></tr>
+              <tr><td>Technology providers</td><td>Data stored or processed on our behalf by trusted providers of cloud hosting, SMS/WhatsApp OTP delivery, and analytics and crash reporting for the app. For the website: Cloudflare (security and delivery), GitHub Pages (hosting), Google Fonts (fonts), Google Forms (waitlist), and Metricool and Google Analytics (visitor statistics)</td><td>To run the Platform</td></tr>
               <tr><td>Professional advisers</td><td>Data needed for audits, accounting and legal advice</td><td>Our CA, auditors and lawyers, under confidentiality</td></tr>
               <tr><td>Government and police</td><td>Data required by law, a court order, or to investigate a safety incident or crime</td><td>Legal duty and safety</td></tr>
               <tr><td>A buyer or merged company</td><td>Your data as part of the business</td><td>Only if Vegam is merged or sold, and the new owner must follow this policy</td></tr>
@@ -209,7 +218,7 @@
         <p>Payments are processed by Cashfree Payments India Private Limited ("Cashfree"), an RBI-authorised payment aggregator that complies with PCI-DSS, the card industry's security standard. Your card number, CVV and UPI PIN are entered on the payment partner's secure screen and are never stored by Vegam. We receive only the payment status, transaction ID, method and last 4 digits of the card. The payment partner's own privacy policy also applies.</p>
 
         <h2 id="cookies">12. Cookies and similar technologies</h2>
-        <p><strong>Website:</strong> our website does not use advertising or tracking cookies, and it has no login. Our security partner Cloudflare may set a small essential cookie to protect the site from bots and attacks. It doesn't identify you personally. When you visit, Google Fonts receives your IP address to deliver the fonts the site uses.</p>
+        <p><strong>Website:</strong> our website does not use advertising cookies, and it has no login. We use Metricool and Google Analytics to count visits and see which pages are read and how people find us. To do this, they receive your IP address, browser and device type, the pages you view and the site that sent you, and may store cookies or similar identifiers in your browser to recognise repeat visits. Google Analytics advertising features are turned off. We use these statistics only to improve the website, not for advertising, and we do not sell them. Our security partner Cloudflare may set a small essential cookie to protect the site from bots and attacks. It doesn't identify you personally. When you visit, Google Fonts receives your IP address to deliver the fonts the site uses.</p>
         <p><strong>App:</strong> our app uses software tools (SDKs) to keep you logged in, remember your preferences, understand how the app is used and report crashes so we can fix them. We do not let advertising networks track you across other apps without your consent.</p>
         <p>You can block or delete cookies in your browser settings. The website will still work.</p>
 
@@ -249,14 +258,14 @@
     <div class="wrap">
       <div class="footer-top">
         <div class="footer-brand">
-          <img src="assets/wordmark-cream.svg" alt="Vegam">
+          <img src="assets/wordmark-cream.svg" alt="Vegam" width="566" height="148">
           <p>Premium home service, fair price. We take responsibility.</p>
         </div>
         <div>
           <h4>Vegam</h4>
           <ul>
-            <li><a href="index.html#why">Why Vegam</a></li>
-            <li><a href="index.html#how">How it works</a></li>
+            <li><a href="/#why">Why Vegam</a></li>
+            <li><a href="/#how">How it works</a></li>
             <li><a href="https://wa.me/919995588303?text=Hi%20Vegam%2C%20please%20add%20me%20to%20the%20waitlist." data-link="waitlist" target="_blank" rel="noopener noreferrer">Join the waitlist</a></li>
             <li><a href="contact.html">Contact</a></li>
           </ul>
@@ -276,7 +285,7 @@
             <li><a href="mailto:vegamofficial@gmail.com">vegamofficial@gmail.com</a></li>
             <li><a href="tel:+919995588303">+91 99955 88303</a></li>
             <li><a href="https://wa.me/919995588303" data-link="whatsapp" target="_blank" rel="noopener noreferrer">WhatsApp</a></li>
-            <li><a href="#" data-link="instagram" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+            <li><a href="https://www.instagram.com/vegam.services/" data-link="instagram" target="_blank" rel="noopener noreferrer">Instagram</a></li>
           </ul>
         </div>
       </div>
@@ -287,6 +296,8 @@
     </div>
   </footer>
 
-  <script src="script.js"></script>
+  <script src="ga4.js?v=20261205"></script>
+  <script src="metricool.js?v=20261124"></script>
+  <script src="script.js?v=20261206e"></script>
 </body>
 </html>
