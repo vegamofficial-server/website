@@ -963,3 +963,33 @@ html.area-open, html.area-open body { overflow: hidden; }
   @keyframes area-up { from { transform: translateY(100%); } }
 }
 @media (prefers-reduced-motion: reduce) { .area-dialog[open] { animation: none; } }
+
+/* ---------- Booking window: two columns on desktop ----------
+   Below 900px the wrappers are "display: contents", so tablets and phones keep
+   the single-column window / bottom sheet exactly as before. From 900px the
+   window widens and splits into "when" (length, earliest, date, time) on the
+   left and "details" (summary, area, name, location, confirm) on the right,
+   instead of a narrow phone-sized box in the middle of a large screen. */
+.book-cols, .book-col { display: contents; }
+@media (min-width: 900px) {
+  .book-dialog { width: min(900px, calc(100vw - 48px)); }
+  .book-form { padding: 10px 32px 20px; }
+  .book-head { margin: 10px 0 12px; }  /* fits 768px-tall laptops without scrolling */
+  .book-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 0 40px;
+    align-items: start;
+  }
+  .book-col { display: flex; flex-direction: column; min-width: 0; }
+  .book-col-details {
+    /* thin divider in the middle of the 40px gap */
+    border-left: 1px solid var(--line);
+    margin-left: -20px;
+    padding-left: 20px;
+  }
+  /* day chips scroll inside their column instead of bleeding to the edges */
+  .book-days { margin: 0; padding: 0 0 6px; scroll-padding-inline: 0; }
+  .book-summary { margin-top: 0; }
+  .book-row { grid-template-columns: 1fr; gap: 0; margin-top: 4px; }
+}
