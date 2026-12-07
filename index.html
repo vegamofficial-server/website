@@ -401,6 +401,9 @@
         </button>
       </div>
 
+      <!-- Two columns on desktop (when | details); one column on tablets and phones -->
+      <div class="book-cols">
+      <div class="book-col book-col-when">
       <p class="book-group book-len-label" id="book-len-label">How long do you need?</p>
       <div class="book-len" id="book-len" role="radiogroup" aria-labelledby="book-len-label"></div>
 
@@ -414,7 +417,9 @@
       <div class="book-days" id="book-days" role="radiogroup" aria-label="Date"></div>
 
       <div id="book-slots"></div>
+      </div>
 
+      <div class="book-col book-col-details">
       <div class="book-summary">
         <span class="cal" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/></svg></span>
         <span><strong id="book-sum-day"></strong><small id="book-sum-time"></small></span>
@@ -449,6 +454,8 @@
 
       <button class="book-confirm" type="submit" id="book-confirm">Confirm</button>
       <p class="book-fine">Opens WhatsApp. We'll confirm your booking and price there.</p>
+      </div>
+      </div>
     </form>
   </dialog>
 
